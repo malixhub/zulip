@@ -1,16 +1,12 @@
-/*
- * ASDPolicy composer v2: only auto-open inside a specific channel topic
- * or a dedicated direct-message conversation. Do not open a channel picker
- * when browsing Inbox, Combined feed, search, or the channel list.
- */
+/* ASDPolicy: persistent composer in channel, topic and direct-message views. */
 (() => {
     "use strict";
     let scheduled = false;
     let lastAttempt = 0;
 
     function eligible() {
-        const hash = decodeURIComponent(window.location.hash || "");
-        return /\/topic\//.test(hash) || /#narrow\/(?:dm|pm-with|pm)\//.test(hash);
+        const hash = window.location.hash || "";
+        return /^#narrow\/(?:channel|stream|dm|pm-with|pm)\//.test(hash);
     }
 
     function reopen() {
@@ -27,12 +23,16 @@
             return;
         }
         if (Date.now() - lastAttempt < 1500) {
+            scheduled = true;
+            window.setTimeout(reopen, 1500 - (Date.now() - lastAttempt) + 20);
             return;
         }
         lastAttempt = Date.now();
+        const previousFocus = document.activeElement;
         reply.click();
-        if (document.activeElement?.matches(".new_message_textarea")) {
+        if (document.activeElement?.matches("#compose-textarea, .new_message_textarea")) {
             document.activeElement.blur();
+            if (previousFocus instanceof HTMLElement && previousFocus.isConnected && previousFocus !== document.body) previousFocus.focus({preventScroll:true});
         }
     }
 

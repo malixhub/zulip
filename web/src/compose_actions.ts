@@ -638,6 +638,33 @@ export function on_narrow(opts: NarrowActivateOpts): void {
         return;
     }
 
+    // ASDPolicy: open the native composer with the current recipient.
+    if (
+        window.location.hostname === "chat.asdpolicy.org" &&
+        (narrow_state.narrowed_by_topic_reply() || narrow_state.narrowed_by_stream_reply())
+    ) {
+        if (compose_state.has_novel_message_content() || compose_state.is_recipient_edited_manually()) {
+            compose_fade.update_message_list();
+            return;
+        }
+        const stream = narrow_state.stream_sub();
+        if (page_params.is_spectator || !stream || !stream_data.can_post_messages_in_stream(stream)) {
+            if (compose_state.composing()) {
+                cancel();
+            }
+            return;
+        }
+        start({
+            message_type: "stream",
+            stream_id: stream.stream_id,
+            topic: narrow_state.set_compose_defaults().topic ?? "",
+            trigger: "asdpolicy persistent composer",
+            skip_scrolling_selected_message: true,
+            defer_focus: true,
+        });
+        return;
+    }
+
     if (narrow_state.narrowed_by_topic_reply()) {
         on_topic_narrow();
         return;

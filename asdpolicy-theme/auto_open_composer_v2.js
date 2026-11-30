@@ -1,4 +1,4 @@
-/* ASDPolicy: persistent composer v3, with navigation readiness fallback. */
+/* ASDPolicy: persistent composer v4, with guarded open-class fallback. */
 (() => {
     "use strict";
     let scheduled = false;
@@ -37,6 +37,25 @@
         lastAttempt = Date.now();
         // Let Zulip finish its native opening and focus lifecycle.
         reply.click();
+        // If Zulip has initialized the matching recipient but subsequently
+        // removed its open class, restore the visual state for this topic.
+        if (!channelWide && /^#narrow\/(?:channel|stream)\/[^/]+\/topic\//.test(hash)) {
+            window.setTimeout(() => {
+                if (window.location.hash !== hash || !composer.isConnected ||
+                    composer.classList.contains("compose-box-open") || reply.disabled) return;
+                const textarea = document.getElementById("compose-textarea");
+                const recipient = document.querySelector("#compose_select_recipient_widget .decorated-channel-name");
+                const expected = reply.querySelector(".decorated-channel-name");
+                const normalize = (value) => (value || "").replace(/\s+/g, " ").trim();
+                if (!textarea || !recipient || !expected ||
+                    normalize(recipient.textContent) !== normalize(expected.textContent)) return;
+                const label = normalize(reply.textContent);
+                const placeholder = normalize(textarea.placeholder);
+                const topic = label.split(" > ").slice(1).join(" > ");
+                if (!topic || !placeholder.endsWith(" > " + topic)) return;
+                composer.classList.add("compose-box-open");
+            }, 500);
+        }
     }
 
     function schedule() {

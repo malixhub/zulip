@@ -18,7 +18,14 @@
         if (!composer || composer.classList.contains("compose-box-open")) {
             return;
         }
-        const reply = document.getElementById("left_bar_compose_reply_button_big");
+        // A channel-wide view uses the native new-conversation action.
+        const hash = window.location.hash || "";
+        const channelWide = /^#narrow\/(?:channel|stream)\/[^/]+\/?$/.test(hash);
+        const reply = document.getElementById(channelWide
+            ? "new_conversation_button"
+            : "left_bar_compose_reply_button_big");
+        if (channelWide && reply?.hasAttribute("data-conversation-type")
+            && reply.getAttribute("data-conversation-type") !== "stream") return;
         if (!reply || reply.disabled || reply.getClientRects().length === 0) {
             return;
         }
@@ -47,7 +54,7 @@
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ["class"],
+        attributeFilter: ["class", "data-conversation-type", "disabled", "style"],
     });
     window.addEventListener("hashchange", schedule);
     window.addEventListener("load", schedule);

@@ -1,4 +1,4 @@
-/* ASDPolicy: persistent composer in channel, topic and direct-message views. */
+/* ASDPolicy: persistent composer v3, with navigation readiness fallback. */
 (() => {
     "use strict";
     let scheduled = false;
@@ -35,12 +35,8 @@
             return;
         }
         lastAttempt = Date.now();
-        const previousFocus = document.activeElement;
+        // Let Zulip finish its native opening and focus lifecycle.
         reply.click();
-        if (document.activeElement?.matches("#compose-textarea, .new_message_textarea")) {
-            document.activeElement.blur();
-            if (previousFocus instanceof HTMLElement && previousFocus.isConnected && previousFocus !== document.body) previousFocus.focus({preventScroll:true});
-        }
     }
 
     function schedule() {
@@ -58,5 +54,8 @@
     });
     window.addEventListener("hashchange", schedule);
     window.addEventListener("load", schedule);
+    window.setInterval(() => {
+        if (document.visibilityState === "visible" && eligible()) schedule();
+    }, 1000);
     schedule();
 })();

@@ -1,4 +1,4 @@
-/* ASDPolicy: persistent composer v4, with guarded open-class fallback. */
+/* ASDPolicy: persistent composer v5, including filtered message views. */
 (() => {
     "use strict";
     let scheduled = false;
@@ -6,7 +6,9 @@
 
     function eligible() {
         const hash = window.location.hash || "";
-        return /^#narrow\/(?:channel|stream|dm|pm-with|pm)\//.test(hash);
+        return /^#narrow\/(?:channel|stream|dm|pm-with|pm)\//.test(hash)
+            || /^#narrow\/(?:is|has)\/(?:mentioned|reacted|reaction|reactions|starred)(?:\/|$)/.test(hash)
+            || /^#(?:mentions|reactions)(?:\/|$)/.test(hash);
     }
 
     function reopen() {

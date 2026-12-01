@@ -259,3 +259,8 @@
     text-decoration: none !important;
   }
 }
+
+/* Persistent message editor height. */
+textarea.new_message_textarea {
+  min-height: 5em !important;
+}

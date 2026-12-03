@@ -267,32 +267,54 @@ textarea.new_message_textarea {
 
 /* ASDPolicy: mobile message body spans beneath the timestamp. */
 @media (max-width: 768px) {
-  html body .messagebox-includes-sender .messagebox-content:not(.is-me-message) {
-    grid-template-areas:
-      "avatar sender controls . time"
-      "avatar message message message message"
-      ". more more more more"
-      ". reactions reactions reactions reactions"
-      ". reminders reminders reminders reminders" !important;
+  /* Sender and timestamp stay on row one; body occupies columns 2–5. */
+  html body .messagebox-content:not(.is-me-message) > .message_content:not(.status-message),
+  html body .messagebox-content:not(.is-me-message) > .message_edit {
+    grid-column: 2 / -1 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    justify-self: stretch !important;
   }
-
-  /* Consecutive messages have no sender header; preserve the time
-     on its own first row so the body can use the entire text width. */
-  html body .messagebox:not(.messagebox-includes-sender) .messagebox-content:not(.is-me-message) {
-    grid-template-areas:
-      "edited . controls . time"
-      ". message message message message"
-      ". more more more more"
-      ". reactions reactions reactions reactions"
-      ". reminders reminders reminders reminders" !important;
+  html body .messagebox-content:not(.is-me-message) > .message_length_controller,
+  html body .messagebox-content:not(.is-me-message) > .message_reactions,
+  html body .messagebox-content:not(.is-me-message) > .message-reminders {
+    grid-column: 2 / -1 !important;
+    min-width: 0 !important;
   }
-
-  html body .message_row .message_content:not(.status-message) {
-    min-width: 0;
+  html body .messagebox-content:not(.is-me-message) > .collapsed ~ .message_length_controller {
+    grid-row: 2 !important;
   }
-
   html body .message_row .message-avatar img,
-  html body .message_row img.inline_profile_picture {
+  html body .message_row .inline_profile_picture {
+    border-radius: 50% !important;
+  }
+}
+
+/* Also apply in a narrow message pane on wider browser windows. */
+@container message-lists (max-width: 480px) {
+  /* Sender and timestamp stay on row one; body occupies columns 2–5. */
+  html body .messagebox-content:not(.is-me-message) > .message_content:not(.status-message),
+  html body .messagebox-content:not(.is-me-message) > .message_edit {
+    grid-column: 2 / -1 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    justify-self: stretch !important;
+  }
+  html body .messagebox-content:not(.is-me-message) > .message_length_controller,
+  html body .messagebox-content:not(.is-me-message) > .message_reactions,
+  html body .messagebox-content:not(.is-me-message) > .message-reminders {
+    grid-column: 2 / -1 !important;
+    min-width: 0 !important;
+  }
+  html body .messagebox-content:not(.is-me-message) > .collapsed ~ .message_length_controller {
+    grid-row: 2 !important;
+  }
+  html body .message_row .message-avatar img,
+  html body .message_row .inline_profile_picture {
     border-radius: 50% !important;
   }
 }

@@ -264,3 +264,35 @@
 textarea.new_message_textarea {
   min-height: 5em !important;
 }
+
+/* ASDPolicy: mobile message body spans beneath the timestamp. */
+@media (max-width: 768px) {
+  html body .messagebox-includes-sender .messagebox-content:not(.is-me-message) {
+    grid-template-areas:
+      "avatar sender controls . time"
+      "avatar message message message message"
+      ". more more more more"
+      ". reactions reactions reactions reactions"
+      ". reminders reminders reminders reminders" !important;
+  }
+
+  /* Consecutive messages have no sender header; preserve the time
+     on its own first row so the body can use the entire text width. */
+  html body .messagebox:not(.messagebox-includes-sender) .messagebox-content:not(.is-me-message) {
+    grid-template-areas:
+      "edited . controls . time"
+      ". message message message message"
+      ". more more more more"
+      ". reactions reactions reactions reactions"
+      ". reminders reminders reminders reminders" !important;
+  }
+
+  html body .message_row .message_content:not(.status-message) {
+    min-width: 0;
+  }
+
+  html body .message_row .message-avatar img,
+  html body .message_row img.inline_profile_picture {
+    border-radius: 50% !important;
+  }
+}

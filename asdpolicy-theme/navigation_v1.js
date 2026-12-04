@@ -38,3 +38,37 @@
     window.addEventListener("load", schedule);
     schedule();
 })();
+
+/* Keep the sidebar flat for channels whose native navigation targets
+ * general chat and whose visible topic list contains no named topics. */
+(() => {
+    "use strict";
+    let pending = false;
+    function refresh() {
+        pending = false;
+        const ids = new Set();
+        for (const row of document.querySelectorAll("#left-sidebar li.narrow-filter[data-stream-id]")) {
+            const link = row.querySelector(":scope > .channel-header a.subscription_block");
+            const button = row.querySelector(":scope > .channel-header .channel-new-topic-button");
+            const topics = Array.from(row.querySelectorAll(":scope > .topic-list li[data-topic-name]"));
+            const href = link?.getAttribute("href") || "";
+            const emptyTarget = /\/topic\/(?:$|\/|\(general.20chat\)|general.20chat)/i.test(href);
+            const onlyEmpty = topics.every(t => t.getAttribute("data-topic-name") === "");
+            const flat = onlyEmpty && (emptyTarget || (button?.getAttribute("data-tippy-content") === "New message" && topics.length > 0));
+            row.classList.toggle("asdpolicy-topicless-channel", flat);
+            if (flat) ids.add(row.dataset.streamId);
+        }
+        for (const header of document.querySelectorAll(".message_header_stream[data-stream-id][data-topic-name]")) {
+            header.classList.toggle("asdpolicy-topicless-header", ids.has(header.dataset.streamId) && header.dataset.topicName === "");
+        }
+    }
+    function schedule() {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(refresh);
+    }
+    new MutationObserver(schedule).observe(document.documentElement, {childList:true, subtree:true, attributes:true, attributeFilter:["href","data-topic-name","data-tippy-content"]});
+    window.addEventListener("hashchange", schedule);
+    window.addEventListener("load", schedule);
+    schedule();
+})();

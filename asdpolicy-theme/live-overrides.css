@@ -408,3 +408,10 @@ html body .message_row {
         min-width: 0 !important;
     }
 }
+
+/* Remove top feed gutter on mobile. */
+@media (max-width: 768px) {
+    html body #top-of-feed-gutter {
+        display: none !important;
+    }
+}

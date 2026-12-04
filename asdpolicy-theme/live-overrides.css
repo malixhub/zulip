@@ -427,3 +427,13 @@ html body .message_row {
 html body #compose_top {
     display: none !important;
 }
+
+/* Transparent message backgrounds on desktop. */
+@media (min-width: 769px) {
+    html body .message_row,
+    html body .message_row .messagebox,
+    html body .message_row .messagebox-content,
+    html body .message_row .message_content {
+        background-color: transparent !important;
+    }
+}

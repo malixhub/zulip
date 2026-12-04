@@ -365,3 +365,13 @@ html body .header-main,
 html body .app-main .column-middle {
     background: #FFFFFF !important;
 }
+
+/* Suppress the general-chat recipient header on first paint, before JS
+   fetches the opening date. Keep other conversation headers intact. */
+html body .message-feed .recipient_row > .message_header_stream[data-topic-name=""] {
+    display: none !important;
+}
+html body .message_row {
+    border-left: 0px !important;
+    border-right: 0px !important;
+}

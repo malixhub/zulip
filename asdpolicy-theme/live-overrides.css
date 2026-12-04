@@ -385,3 +385,26 @@ html body .message_row {
         display: none !important;
     }
 }
+
+/* Collapse the former mobile icon area to the remaining avatar. */
+@media (max-width: 768px) {
+    html body #top_navbar > .column-right {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        grid-template-columns: auto !important;
+        column-gap: 0 !important;
+        padding-inline: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border: 0 !important;
+    }
+    html body #top_navbar > .column-right > #personal-menu {
+        grid-column: 1 !important;
+        margin-inline: 0 !important;
+    }
+    html body #top_navbar > #navbar-middle {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+    }
+}

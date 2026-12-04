@@ -72,3 +72,103 @@
     window.addEventListener("load", schedule);
     schedule();
 })();
+
+/* Non-sticky opening date divider for a single channel's general chat.
+ * The sticky header's date changes while scrolling; obtain the first
+ * rendered message's actual timestamp instead. */
+(() => {
+    "use strict";
+    const dates = new Map();
+    let pending = false;
+    function dateFor(id) {
+        if (!dates.has(id)) {
+            const request = fetch("/json/messages/" + encodeURIComponent(id), {credentials:"same-origin"})
+                .then(r => { if (!r.ok) throw new Error("Message date unavailable"); return r.json(); })
+                .then(data => {
+                    const timestamp = Number(data.message?.timestamp);
+                    if (!Number.isFinite(timestamp) || timestamp <= 0) throw new Error("Invalid timestamp");
+                    return new Date(timestamp * 1000);
+                }).catch(() => null);
+            dates.set(id, request);
+            if (dates.size > 250) dates.delete(dates.keys().next().value);
+        }
+        return dates.get(id);
+    }
+    function activeChannel() {
+        return location.hash.match(/^#narrow\/channel\/(\d+)(?:-|\/|$)/)?.[1];
+    }
+    function reconcile() {
+        pending = false;
+        const channel = activeChannel();
+        for (const group of document.querySelectorAll(".message-feed .recipient_row")) {
+            const header = group.querySelector(":scope > .message_header_stream");
+            const first = group.querySelector(":scope > .message_row[data-message-id]");
+            const eligible = Boolean(channel && header?.dataset.streamId === channel && header.dataset.topicName === "" && first);
+            if (!eligible) {
+                group.classList.remove("asdpolicy-opening-date-ready");
+                continue;
+            }
+            const id = first.dataset.messageId;
+            const existing = first.querySelector(":scope > .message_feed_divider:not(.asdpolicy-opening-date) .date-divider-content");
+            for (const old of group.querySelectorAll(".asdpolicy-opening-date")) {
+                if (old.parentElement !== first || existing) old.remove();
+            }
+            if (existing || first.querySelector(":scope > .asdpolicy-opening-date")) {
+                group.classList.add("asdpolicy-opening-date-ready");
+                continue;
+            }
+            group.classList.remove("asdpolicy-opening-date-ready");
+            if (!/^\d+$/.test(id) || first.classList.contains("locally-echoed")) continue;
+            if (first.dataset.asdpolicyDateRequested === id) continue;
+            first.dataset.asdpolicyDateRequested = id;
+            dateFor(id).then(date => {
+                if (!date || !first.isConnected || activeChannel() !== channel ||
+                    group.querySelector(":scope > .message_row[data-message-id]") !== first) {
+                    delete first.dataset.asdpolicyDateRequested;
+                    return;
+                }
+                if (first.querySelector(":scope > .message_feed_divider .date-divider-content")) {
+                    group.classList.add("asdpolicy-opening-date-ready");
+                    return;
+                }
+                const divider = document.createElement("div");
+                divider.className = "message_feed_divider no-select asdpolicy-opening-date";
+                const content = document.createElement("div");
+                content.className = "date-divider-content";
+                const button = document.createElement("span");
+                button.className = "scroll-to-time";
+                button.setAttribute("role", "button");
+                button.tabIndex = 0;
+                const label = document.createElement("span");
+                label.className = "date_row_text timerender-content";
+                const now = new Date();
+                const yesterday = new Date(now);
+                yesterday.setDate(now.getDate() - 1);
+                const locale = document.documentElement.lang || "en";
+                label.textContent = date.toDateString() === now.toDateString() ? "Today" :
+                    date.toDateString() === yesterday.toDateString() ? "Yesterday" :
+                    new Intl.DateTimeFormat(locale, {month:"short", day:"numeric", ...(date.getFullYear() !== now.getFullYear() ? {year:"numeric"} : {})}).format(date);
+                label.setAttribute("data-tippy-content", new Intl.DateTimeFormat(locale, {dateStyle:"full"}).format(date));
+                button.append(label);
+                content.append(button);
+                const nativeDivider = first.querySelector(":scope > .message_feed_divider:not(.asdpolicy-opening-date)");
+                if (nativeDivider) {
+                    nativeDivider.append(content);
+                } else {
+                    divider.append(content);
+                    first.prepend(divider);
+                }
+                group.classList.add("asdpolicy-opening-date-ready");
+            });
+        }
+    }
+    function schedule() {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(reconcile);
+    }
+    new MutationObserver(schedule).observe(document.documentElement, {childList:true, subtree:true});
+    window.addEventListener("hashchange", schedule);
+    window.addEventListener("load", schedule);
+    schedule();
+})();

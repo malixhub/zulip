@@ -422,3 +422,8 @@ html body .message_row {
         margin-right: 0px !important;
     }
 }
+
+/* Hide the compose recipient header. */
+html body #compose_top {
+    display: none !important;
+}

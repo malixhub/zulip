@@ -336,3 +336,16 @@ html body .message_header_stream.asdpolicy-topicless-header .stream_topic,
 html body .message_header_stream.asdpolicy-topicless-header .recipient_bar_controls {
     display: none !important;
 }
+
+/* Flatten a sidebar channel when its only displayed topic is the empty
+   general-chat topic. Use native DOM markers, not a JavaScript URL guess.
+   Keep named topics and channels with a show-more-topics control visible. */
+html body #stream_filters li.narrow-filter:has(> ul.topic-list li.topic-list-item[data-topic-name=""]):not(:has(> ul.topic-list li.topic-list-item[data-topic-name]:not([data-topic-name=""]), > ul.topic-list .show-more-topics)) > ul.topic-list,
+html body #stream_filters li.narrow-filter:has(> ul.topic-list li.topic-list-item[data-topic-name=""]):not(:has(> ul.topic-list li.topic-list-item[data-topic-name]:not([data-topic-name=""]), > ul.topic-list .show-more-topics)) > .channel-header .left-sidebar-controls {
+    display: none !important;
+}
+html body #stream_filters li.narrow-filter:has(> ul.topic-list li.active-sub-filter[data-topic-name=""]):not(:has(> ul.topic-list li.topic-list-item[data-topic-name]:not([data-topic-name=""]), > ul.topic-list .show-more-topics)) > .channel-header {
+    background-color: var(--color-background-active-narrow-filter, #fff) !important;
+    border-radius: 4px;
+    font-weight: 600 !important;
+}

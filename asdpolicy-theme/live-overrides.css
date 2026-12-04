@@ -415,3 +415,10 @@ html body .message_row {
         display: none !important;
     }
 }
+
+/* Remove remaining mobile navbar right margin. */
+@media (max-width: 768px) {
+    html body:not(.spectator-view) #navbar-middle {
+        margin-right: 0px !important;
+    }
+}

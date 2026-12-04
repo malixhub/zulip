@@ -358,3 +358,10 @@ html body .message-feed .recipient_row.asdpolicy-opening-date-ready > .message_h
 html body .message-feed .asdpolicy-opening-date {
     position: static !important;
 }
+
+/* White workspace and header backgrounds, desktop and mobile. */
+html body .app-main,
+html body .header-main,
+html body .app-main .column-middle {
+    background: #FFFFFF !important;
+}

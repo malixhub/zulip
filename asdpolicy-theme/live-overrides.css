@@ -318,3 +318,21 @@ textarea.new_message_textarea {
     border-radius: 50% !important;
   }
 }
+
+/* Slack-like presentation for general-chat-only channels.
+   Native Zulip still owns navigation, permissions and message sending. */
+html body #left-sidebar li.narrow-filter.asdpolicy-topicless-channel > .topic-list,
+html body #left-sidebar li.narrow-filter.asdpolicy-topicless-channel > .channel-header .left-sidebar-controls {
+    display: none !important;
+}
+/* Native compose code marks the topic input empty-topic-only. */
+html body #compose-recipient:has(#stream_message_recipient_topic.empty-topic-only) #compose-channel-recipient,
+html body #compose-recipient:has(#stream_message_recipient_topic.empty-topic-only) .topic-marker-container {
+    display: none !important;
+}
+/* Empty topic is redundant in channel message headings. */
+html body .message_header_stream.asdpolicy-topicless-header .stream_topic_separator,
+html body .message_header_stream.asdpolicy-topicless-header .stream_topic,
+html body .message_header_stream.asdpolicy-topicless-header .recipient_bar_controls {
+    display: none !important;
+}

@@ -349,3 +349,12 @@ html body #stream_filters li.narrow-filter:has(> ul.topic-list li.active-sub-fil
     border-radius: 4px;
     font-weight: 600 !important;
 }
+
+/* Hide the redundant recipient header only after its replacement date
+   divider is available; keep all native message rows intact. */
+html body .message-feed .recipient_row.asdpolicy-opening-date-ready > .message_header {
+    display: none !important;
+}
+html body .message-feed .asdpolicy-opening-date {
+    position: static !important;
+}

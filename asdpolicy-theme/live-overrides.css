@@ -375,3 +375,13 @@ html body .message_row {
     border-left: 0px !important;
     border-right: 0px !important;
 }
+
+/* Mobile navbar: retain channel title, left navigation and personal avatar. */
+@media (max-width: 768px) {
+    html body #top_navbar #searchbox,
+    html body #top_navbar #help-menu,
+    html body #top_navbar #gear-menu,
+    html body #top_navbar #userlist-toggle {
+        display: none !important;
+    }
+}

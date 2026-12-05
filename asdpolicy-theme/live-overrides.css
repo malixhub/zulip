@@ -468,3 +468,8 @@ html body #preview_message_area,
 html body #message-send-controls-container {
     background-color: #EFEFEF !important;
 }
+
+/* Remove compose message content border. */
+html body #message-content-container {
+    border: 0px !important;
+}

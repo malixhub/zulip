@@ -443,3 +443,20 @@ html body #personal-menu .header-button-avatar {
     width: 2.5em !important;
     height: 2.5em !important;
 }
+
+/* Keep the avatar at 2.5em and allow 3px clearance on all sides.
+   Use Zulip's shared header variable so feed offsets track the new height. */
+html:root, html body {
+    --header-height: calc(2.5em + 6px) !important;
+    --header-line-height: calc(40px + 6px) !important;
+}
+html body #personal-menu > .header-button {
+    box-sizing: border-box !important;
+    width: calc(2.5em + 6px) !important;
+    height: calc(2.5em + 6px) !important;
+    padding: 3px !important;
+}
+html body #personal-menu .header-button-avatar {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+}

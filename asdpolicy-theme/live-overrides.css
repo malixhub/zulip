@@ -437,3 +437,9 @@ html body #compose_top {
         background-color: transparent !important;
     }
 }
+
+/* Profile avatar dimensions. */
+html body #personal-menu .header-button-avatar {
+    width: 2.5em !important;
+    height: 2.5em !important;
+}

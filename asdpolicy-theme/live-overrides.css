@@ -473,3 +473,8 @@ html body #message-send-controls-container {
 html body #message-content-container {
     border: 0px !important;
 }
+
+/* Suppress redundant drafts shortcut in the simplified composer. */
+html body #compose-drafts-button {
+    display: none !important;
+}
